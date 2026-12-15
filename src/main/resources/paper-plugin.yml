@@ -1,0 +1,132 @@
+name: uxmAuction
+version: '${version}'
+main: com.uxplima.auction.bootstrap.AuctionPlugin
+loader: com.uxplima.auction.bootstrap.AuctionLoader
+api-version: '26.2'
+authors: ['UXPLIMA']
+description: 'The auction house: fixed price, bidding and buy orders.'
+website: 'https://www.uxplima.com'
+folia-supported: true
+
+dependencies:
+  server:
+    PlaceholderAPI:
+      load: BEFORE
+      required: false
+    Vault:
+      load: BEFORE
+      required: false
+    VaultUnlocked:
+      load: BEFORE
+      required: false
+    PlayerPoints:
+      load: BEFORE
+      required: false
+    EcoBits:
+      load: BEFORE
+      required: false
+    Treasury:
+      load: BEFORE
+      required: false
+    floodgate:
+      load: BEFORE
+      required: false
+    Geyser-Spigot:
+      load: BEFORE
+      required: false
+    mcMMO:
+      load: BEFORE
+      required: false
+
+permissions:
+  uxmauction.language:
+    description: 'Read this plugin in a language of your own.'
+    default: true
+  uxmauction.admin.language:
+    description: Set or clear the language another player reads
+    default: op
+  uxmauction.use:
+    description: Open the auction house
+    default: true
+  uxmauction.sell:
+    description: Put an item up for sale
+    default: true
+  uxmauction.auction:
+    description: Put an item up for bidding
+    default: true
+  uxmauction.bid:
+    description: Bid on an item
+    default: true
+  uxmauction.buy:
+    description: Buy an item outright
+    default: true
+  uxmauction.order:
+    description: Ask the house to buy an item for you, and hold the money until it does
+    default: true
+  uxmauction.fill:
+    description: Sell the item in your hand into somebody's order
+    default: true
+  uxmauction.cancel:
+    description: Take your own listing back
+    default: true
+  uxmauction.reprice:
+    description: Change the price of your own listing
+    default: true
+  uxmauction.claim:
+    description: Take what you have won or what came back to you
+    default: true
+  uxmauction.mailbox:
+    description: Open the mailbox the house keeps for you
+    default: true
+  uxmauction.mine:
+    description: Read your own listings
+    default: true
+  uxmauction.watch:
+    description: Watch a listing and be told when it moves
+    default: true
+  uxmauction.search:
+    description: Search the house
+    default: true
+  uxmauction.history:
+    description: Read what has sold
+    default: true
+  uxmauction.profile:
+    description: Read a seller's profile
+    default: true
+
+  uxmauction.admin.*:
+    description: Everything an operator does with this plugin
+    default: op
+  uxmauction.admin.cancel:
+    description: Take somebody else's listing down
+    default: op
+  uxmauction.admin.return:
+    description: Give a listing or a payment back to whoever it belongs to
+    default: op
+  uxmauction.admin.restore:
+    description: Put back something the house took away
+    default: op
+  uxmauction.admin.lock:
+    description: Stop the house taking new listings
+    default: op
+  uxmauction.admin.purge:
+    description: Delete what a retention rule has aged out
+    default: op
+  uxmauction.admin.lookup:
+    description: Read one listing in full, whoever owns it
+    default: op
+  uxmauction.admin.log:
+    description: Read the audit trail
+    default: op
+  uxmauction.admin.stats:
+    description: Read what the house has done
+    default: op
+  uxmauction.admin.doctor:
+    description: Ask how this plugin is
+    default: op
+  uxmauction.admin.version:
+    description: Read the version this server runs
+    default: op
+  uxmauction.admin.reload:
+    description: Read the configuration again
+    default: op
