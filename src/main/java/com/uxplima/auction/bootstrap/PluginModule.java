@@ -27,7 +27,6 @@ import com.uxplima.auction.adapter.inbound.answer.Answers;
 import com.uxplima.auction.adapter.inbound.answer.ConfiguredMoments;
 import com.uxplima.auction.adapter.inbound.answer.Reports;
 import com.uxplima.auction.adapter.inbound.command.AdminCommand;
-import com.uxplima.auction.adapter.inbound.command.CommandLines;
 import com.uxplima.auction.adapter.inbound.command.HouseCommand;
 import com.uxplima.auction.adapter.inbound.command.LanguageSuggestions;
 import com.uxplima.auction.adapter.inbound.command.PlayerSuggestions;
@@ -126,6 +125,7 @@ import com.uxplima.auction.application.port.Whispers;
 import com.uxplima.uxmlib.bedrock.BedrockDetector;
 import com.uxplima.uxmlib.bedrock.BedrockScreen;
 import com.uxplima.uxmlib.command.annotation.AnnotatedCommands;
+import com.uxplima.uxmlib.command.annotation.CommandMessages;
 import com.uxplima.uxmlib.command.annotation.ConfiguredCommands;
 import com.uxplima.uxmlib.command.annotation.ParamResolvers;
 import com.uxplima.uxmlib.command.annotation.annotations.FromConfig;
@@ -368,7 +368,7 @@ final class PluginModule {
 
         ConfiguredCommands commands = ConfiguredCommands.load(dataFolder.resolve("commands.conf"));
         ParamResolvers resolvers = ParamResolvers.withDefaults()
-                .messages(new CommandLines(messages))
+                .messages(CommandMessages.fromCatalogue(messages))
                 .replacer(FromConfig.class, commands.replacer())
                 .suggestions(LanguageSuggestions.KEY, new LanguageSuggestions(languageChoices))
                 .suggestions(PlayerSuggestions.KEY, new PlayerSuggestions(plugin.getServer()));

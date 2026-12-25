@@ -44,13 +44,14 @@ import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
 import com.uxplima.uxmlib.common.Durations;
 import com.uxplima.uxmlib.condition.currency.KnownPlayers;
 import com.uxplima.uxmlib.health.HealthCheck;
+import com.uxplima.uxmlib.health.HealthLines;
 import com.uxplima.uxmlib.health.HealthReport;
 import com.uxplima.uxmlib.scheduler.Scheduler;
 import com.uxplima.uxmlib.text.Text;
 import com.uxplima.uxmlib.text.message.Messages;
 import org.jspecify.annotations.Nullable;
 
-@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmauction", description = "Administer the plugin")
+@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmauction", description = "Manage the auction house")
 public final class AdminCommand {
 
     public static final String KEY = "uxmauction";
@@ -131,7 +132,7 @@ public final class AdminCommand {
         this.health = Objects.requireNonNull(health, "health");
     }
 
-    @FromConfig(value = "cancel", description = "Take one listing or one order off, whoever put it up")
+    @FromConfig(value = "cancel", description = "Take any listing or order down")
     @Permission("uxmauction.admin.cancel")
     public void cancel(Sender sender, @Arg("id") String written) {
         Optional<UUID> id = Arguments.id(written);
@@ -181,7 +182,7 @@ public final class AdminCommand {
         return false;
     }
 
-    @FromConfig(value = "return", description = "Empty one player out of the house")
+    @FromConfig(value = "return", description = "Return everything a player has in the auction house")
     @Permission("uxmauction.admin.return")
     public void giveBack(Sender sender, @Arg("player") @SuggestUsing(PlayerSuggestions.KEY) String who) {
         Optional<UUID> player = Arguments.name(who)
@@ -205,7 +206,7 @@ public final class AdminCommand {
                 Text.placeholder("player", who));
     }
 
-    @FromConfig(value = "purge", description = "Delete what closed more than a number of days ago")
+    @FromConfig(value = "purge", description = "Delete closed listings older than a number of days")
     @Permission("uxmauction.admin.purge")
     public void purge(Sender sender, @Arg("days") int days) {
         if (days < 1) {
@@ -221,7 +222,7 @@ public final class AdminCommand {
                 Text.placeholder("days", String.valueOf(days)));
     }
 
-    @FromConfig(value = "log", description = "Read the log, all of it or one player's part of it")
+    @FromConfig(value = "log", description = "Read the log, or one player's part of it")
     @Permission("uxmauction.admin.log")
     public void log(Sender sender, @Arg(value = "player", optional = true) @Nullable String who) {
         Optional<String> asked = Arguments.name(who);
@@ -275,7 +276,7 @@ public final class AdminCommand {
                 Text.placeholder("id", line.id().toString()));
     }
 
-    @FromConfig(value = "restore", description = "Give the item of one logged line back")
+    @FromConfig(value = "restore", description = "Give back the item of one log line")
     @Permission("uxmauction.admin.restore")
     public void restore(Sender sender, @Arg("transaction") String written) {
         Optional<UUID> id = Arguments.id(written);
@@ -307,7 +308,7 @@ public final class AdminCommand {
         return listing.seller().displayName();
     }
 
-    @FromConfig(value = "stats", description = "The size of the house, in one line")
+    @FromConfig(value = "stats", description = "Show how many listings and orders there are")
     @Permission("uxmauction.admin.stats")
     public void stats(Sender sender) {
         HouseFacts.Numbers numbers = facts.numbers();
@@ -322,7 +323,7 @@ public final class AdminCommand {
                 Text.placeholder("unsettled", String.valueOf(numbers.halfSales())));
     }
 
-    @FromConfig(value = "lookup", description = "Everything the house holds about one listing")
+    @FromConfig(value = "lookup", description = "Show everything about one listing")
     @Permission("uxmauction.admin.lookup")
     public void lookup(Sender sender, @Arg("listing") String listing) {
         Optional<ListingId> id = Arguments.id(listing).map(ListingId::new);
@@ -394,7 +395,7 @@ public final class AdminCommand {
         OFF
     }
 
-    @FromConfig(value = "lock", description = "Close the house, or open it")
+    @FromConfig(value = "lock", description = "Close or open the auction house")
     @Permission("uxmauction.admin.lock")
     public void lock(Sender sender, @Arg(value = "state", optional = true) @Nullable Door state) {
         if (state == null) {
@@ -421,7 +422,7 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.USAGE);
     }
 
-    @FromConfig(value = "reload", description = "Read the configuration and the content again")
+    @FromConfig(value = "reload", description = "Reload the config and content files")
     @Permission("uxmauction.admin.reload")
     public void reload(Sender sender) {
         long startedAt = System.nanoTime();
@@ -436,13 +437,13 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.RELOADED, Text.placeholder("ms", String.valueOf(millis)));
     }
 
-    @FromConfig(value = "version", description = "Read the version this server runs")
+    @FromConfig(value = "version", description = "Show the plugin version")
     @Permission("uxmauction.admin.version")
     public void version(Sender sender) {
         messages.send(sender.bukkit(), Keys.VERSION, Text.placeholder("version", version));
     }
 
-    @FromConfig(value = "doctor", fallbackName = "doctor", description = "Say how this plugin is")
+    @FromConfig(value = "doctor", fallbackName = "doctor", description = "Check the plugin and list any problem")
     @Permission("uxmauction.admin.doctor")
     public void doctor(Sender sender) {
         messages.send(sender.bukkit(), Keys.DOCTOR_HEADER);
@@ -450,6 +451,7 @@ public final class AdminCommand {
     }
 
     private void say(Sender sender, HealthReport report) {
+        HealthLines lines = new HealthLines(messages, Keys.DOCTOR_CHECKS);
         for (HealthReport.Entry entry : report.entries()) {
             messages.send(
                     sender.bukkit(),
@@ -458,8 +460,8 @@ public final class AdminCommand {
                         case WARN -> Keys.DOCTOR_WARN;
                         case FAIL -> Keys.DOCTOR_FAIL;
                     },
-                    Text.placeholder("check", entry.name()),
-                    Text.placeholder("said", entry.result().message()));
+                    Text.component("check", lines.name(sender.bukkit(), entry)),
+                    Text.component("said", lines.said(sender.bukkit(), entry)));
         }
         messages.send(sender.bukkit(), report.hasFailure() ? Keys.DOCTOR_UNWELL : Keys.DOCTOR_WELL);
     }
